@@ -1,0 +1,20 @@
+sequenceDiagram
+    actor G as Gebruiker
+    participant V as RandomQuoteView
+    participant C as AppController
+    participant M as QuoteModel
+    participant F as FavoritesStore
+    participant S as LocalStore
+    participant FV as FavoritesView
+
+    G->>V: klikt op "Bewaar"
+    V->>C: handler(id)
+    C->>M: toggleFavorite(id)
+    M->>F: has(id)?
+    F-->>M: false
+    M->>F: add(quote)
+    F->>S: set("favorites", [...])
+    M-->>C: event "favorites"
+    C->>FV: render(favorites)
+    C->>V: render(quote, true)
+    V-->>G: quote gemarkeerd, knop toont "Bewaard"

@@ -1,0 +1,29 @@
+sequenceDiagram
+    actor G as Gebruiker
+    participant C as AppController
+    participant M as QuoteModel
+    participant A as QuoteApi
+    participant S as LocalStore
+    participant V as QuoteListView
+
+    G->>C: opent pagina (app.js roept init() aan)
+    C->>M: loadAllQuotes()
+    M->>A: fetchAll()
+    A->>A: fetch("https://dummyjson.com/quotes?limit=0")
+    alt API bereikbaar
+        A-->>M: Quote[]
+        M->>S: set("quotes-cache", {savedAt, quotes})
+    else API niet bereikbaar
+        A-->>M: Error
+        M->>S: get("quotes-cache")
+        alt cache aanwezig
+            S-->>M: opgeslagen quotes
+            M-->>C: event "status" (waarschuwing)
+        else geen cache
+            S-->>M: null
+            M-->>C: event "status" (foutmelding)
+        end
+    end
+    M-->>C: event "quotes" (pageData)
+    C->>V: render(pageData, favoriteIds)
+    V-->>G: lijst met quotes op het scherm
