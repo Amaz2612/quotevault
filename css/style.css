@@ -1,26 +1,43 @@
+/* Quotevault - variabelen, basis, layout, componenten. */
+
 :root {
+  /* Kleuren */
   --paper: #f7f8fa;
+  --surface: #fff;
   --ink: #1d2433;
+  --ink-hover: #33405a;
   --muted: #5f6676;
   --line: #d9dce3;
   --marker: #ffe45c;
   --danger: #b3261e;
+  --loading-bg: #eceef2;
   --warning-bg: #fff6d6;
   --error-bg: #fde8e6;
   --success-bg: #e5f4ea;
 
+  /* Typografie */
   --font-quote: 'Newsreader', Georgia, serif;
   --font-ui: 'Public Sans', system-ui, sans-serif;
+  --fs-meta: 0.9375rem;
+  --fs-small: 0.875rem;
 
+  /* Maatvoering */
   --measure: 44rem;
   --space: 1rem;
+  --radius: 0.5rem;
+  --pill: 999px;
+  --border: 1px solid var(--line);
 }
 
 
-*,
-*::before,
-*::after {
-  box-sizing: border-box;
+/* Basis */
+
+*, *::before, *::after { box-sizing: border-box; }
+
+html { scroll-behavior: smooth; }
+
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
 }
 
 body {
@@ -32,40 +49,35 @@ body {
   line-height: 1.5;
 }
 
-h2,
-p {
-  margin: 0;
-}
+h2, p { margin: 0; }
 
-button,
-input,
-textarea {
-  font: inherit;
-  color: inherit;
-}
+button, input, textarea { font: inherit; color: inherit; }
 
-:focus-visible {
-  outline: 3px solid var(--ink);
-  outline-offset: 3px;
-}
+:focus-visible { outline: 3px solid var(--ink); outline-offset: 3px; }
 
-.skip-link {
-  position: absolute;
-  left: -999px;
-}
+
+/* Layout: alle paginablokken delen leesbreedte en centrering. */
+
+.site-header,
+.status,
+main,
+.site-footer { max-width: var(--measure); margin: 0 auto; }
+
+main { padding: 0 var(--space); }
+
+.skip-link { position: absolute; left: -999px; }
 
 .skip-link:focus {
-  left: var(--space);
-  top: var(--space);
+  inset: var(--space) auto auto var(--space);
   background: var(--marker);
   padding: 0.5rem 1rem;
   z-index: 10;
 }
 
 
+/* Header */
+
 .site-header {
-  max-width: var(--measure);
-  margin: 0 auto;
   padding: 1.5rem var(--space) 0;
   display: flex;
   flex-wrap: wrap;
@@ -74,11 +86,7 @@ textarea {
   gap: 0.75rem 2rem;
 }
 
-.logo {
-  font-family: var(--font-quote);
-  font-size: 1.5rem;
-  font-weight: 500;
-}
+.logo { font-family: var(--font-quote); font-size: 1.5rem; font-weight: 500; }
 
 .nav {
   list-style: none;
@@ -89,11 +97,7 @@ textarea {
   gap: 1.25rem;
 }
 
-.nav a {
-  color: var(--muted);
-  text-decoration: none;
-  font-size: 0.9375rem;
-}
+.nav a { color: var(--muted); text-decoration: none; font-size: var(--fs-meta); }
 
 .nav a:hover {
   color: var(--ink);
@@ -114,42 +118,25 @@ textarea {
 }
 
 
+/* Statusmelding */
+
 .status {
-  max-width: var(--measure);
-  margin: 1rem auto 0;
+  margin-top: 1rem;
   padding: 0.75rem var(--space);
   border-left: 4px solid var(--ink);
 }
 
-.status--loading { background: #eceef2; }
+.status--loading { background: var(--loading-bg); }
 .status--warning { background: var(--warning-bg); }
 .status--error   { background: var(--error-bg); border-color: var(--danger); }
 .status--success { background: var(--success-bg); }
 
 
-main {
-  max-width: var(--measure);
-  margin: 0 auto;
-  padding: 0 var(--space);
-}
+/* Secties */
 
-.section {
-  padding: 3rem 0;
-  border-top: 1px solid var(--line);
-  scroll-margin-top: 1rem;
-}
+.section { padding: 3rem 0; border-top: var(--border); scroll-margin-top: 1rem; }
 
-.section--today {
-  border-top: 0;
-  padding-top: 3.5rem;
-}
-
-.section__head {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 1rem;
-}
+.section--today { border-top: 0; padding-top: 3.5rem; }
 
 .section__title {
   font-size: 1rem;
@@ -158,14 +145,23 @@ main {
   margin-bottom: 1.25rem;
 }
 
-.section__head .section__title {
-  margin-bottom: 0;
+.section__head .section__title { margin-bottom: 0; }
+
+/* Sectiekop met knop ernaast; de paginering gebruikt dezelfde verdeling. */
+.section__head,
+.pagination {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
 }
 
 
-.quote {
-  padding: 1.25rem 0;
-}
+/* Quotes */
+
+.quote { padding: 1.25rem 0; }
+
+.quote-list .quote + .quote { border-top: var(--border); }
 
 .quote__text {
   margin: 0;
@@ -174,32 +170,21 @@ main {
   line-height: 1.45;
 }
 
-
+/* Gele markering: groeit van 0% naar 100% zodra de quote bewaard is. */
 .quote__mark {
-  background-image: linear-gradient(transparent 55%, var(--marker) 55%, var(--marker) 92%, transparent 92%);
-  background-repeat: no-repeat;
+  background: linear-gradient(transparent 55%, var(--marker) 55%, var(--marker) 92%, transparent 92%) no-repeat;
   background-size: 0% 100%;
   box-decoration-break: clone;
   -webkit-box-decoration-break: clone;
 }
 
-.is-saved .quote__mark {
-  background-size: 100% 100%;
-}
+.is-saved .quote__mark { background-size: 100% 100%; }
 
-.quote__author {
-  margin-top: 0.5rem;
-  color: var(--muted);
-}
+.quote__author { margin-top: 0.5rem; color: var(--muted); }
 
-.quote__author::before {
-  content: '— ';
-}
+.quote__author::before { content: '— '; }
 
-
-.quote--hero {
-  padding: 0;
-}
+.quote--hero { padding: 0; }
 
 .quote--hero .quote__text {
   font-size: clamp(1.875rem, 4.5vw, 2.75rem);
@@ -207,20 +192,14 @@ main {
   letter-spacing: -0.01em;
 }
 
-.quote--hero .quote__author {
-  margin-top: 1rem;
-  font-size: 1.125rem;
-}
+.quote--hero .quote__author { margin-top: 1rem; font-size: 1.125rem; }
 
 
-.quote-list .quote + .quote {
-  border-top: 1px solid var(--line);
-}
-
+/* Knoppen */
 
 .btn {
   border: 0;
-  border-radius: 999px;
+  border-radius: var(--pill);
   background: var(--ink);
   color: var(--paper);
   padding: 0.6rem 1.2rem;
@@ -228,19 +207,11 @@ main {
   cursor: pointer;
 }
 
-.btn:hover {
-  background: #33405a;
-}
+.btn:hover { background: var(--ink-hover); }
 
-.btn:disabled {
-  opacity: 0.5;
-  cursor: wait;
-}
+.btn:disabled { opacity: 0.5; cursor: wait; }
 
-.btn--small {
-  padding: 0.4rem 0.9rem;
-  font-size: 0.875rem;
-}
+.btn--small { padding: 0.4rem 0.9rem; font-size: var(--fs-small); }
 
 .btn--quiet {
   background: transparent;
@@ -248,23 +219,20 @@ main {
   box-shadow: inset 0 0 0 1px var(--line);
 }
 
-.btn--quiet:hover {
-  background: var(--error-bg);
-}
+.btn--quiet:hover { background: var(--error-bg); }
 
-.fav-btn {
-  margin-top: 0.75rem;
-  padding: 0.3rem 0.8rem;
-  border: 1px solid var(--line);
-  border-radius: 999px;
-  background: #fff;
-  font-size: 0.875rem;
+/* Witte pilknoppen: favoriet bewaren en door pagina's bladeren. */
+.fav-btn,
+.page-btn {
+  border: var(--border);
+  border-radius: var(--pill);
+  background: var(--surface);
   cursor: pointer;
 }
 
-.fav-btn:hover {
-  border-color: var(--ink);
-}
+.fav-btn { margin-top: 0.75rem; padding: 0.3rem 0.8rem; font-size: var(--fs-small); }
+
+.fav-btn:hover { border-color: var(--ink); }
 
 .fav-btn[aria-pressed='true'] {
   background: var(--marker);
@@ -272,107 +240,59 @@ main {
   font-weight: 600;
 }
 
+.page-btn { padding: 0.4rem 1rem; }
 
-.search__label {
-  display: block;
-  margin-bottom: 0.4rem;
-  font-weight: 600;
-}
-
-.search__input {
-  width: 100%;
-  padding: 0.75rem 1rem;
-  border: 1px solid var(--line);
-  border-radius: 0.5rem;
-  background: #fff;
-}
-
-.search__input:focus-visible {
-  outline-offset: 0;
-}
-
-.summary {
-  margin-top: 0.75rem;
-  color: var(--muted);
-  font-size: 0.9375rem;
-}
-
-.pagination {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 1rem;
-  margin-top: 1rem;
-}
-
-.page-btn {
-  border: 1px solid var(--line);
-  border-radius: 999px;
-  background: #fff;
-  padding: 0.4rem 1rem;
-  cursor: pointer;
-}
-
-.page-btn:disabled {
-  opacity: 0.4;
-  cursor: default;
-}
-
-.page-label {
-  color: var(--muted);
-  font-size: 0.9375rem;
-}
+.page-btn:disabled { opacity: 0.4; cursor: default; }
 
 
-.note {
-  margin-top: 1rem;
-}
+/* Formuliervelden */
 
-.note__label {
-  display: block;
-  font-size: 0.875rem;
-  font-weight: 600;
-  margin-bottom: 0.3rem;
-}
+.search__label,
+.note__label { display: block; font-weight: 600; }
 
+.search__label { margin-bottom: 0.4rem; }
+
+.note__label { margin-bottom: 0.3rem; font-size: var(--fs-small); }
+
+.search__input,
 .note__input {
   width: 100%;
-  padding: 0.6rem 0.75rem;
-  border: 1px solid var(--line);
-  border-radius: 0.5rem;
-  background: #fff;
-  resize: vertical;
+  border: var(--border);
+  border-radius: var(--radius);
+  background: var(--surface);
 }
 
-.note__actions {
-  display: flex;
-  gap: 0.5rem;
-  margin-top: 0.5rem;
-}
+.search__input { padding: 0.75rem 1rem; }
+
+.search__input:focus-visible { outline-offset: 0; }
+
+.note__input { padding: 0.6rem 0.75rem; resize: vertical; }
 
 
-.empty {
-  color: var(--muted);
-  padding: 1rem 0;
-}
+/* Zoekresultaten en paginering */
 
+.summary,
+.page-label { color: var(--muted); font-size: var(--fs-meta); }
+
+.summary { margin-top: 0.75rem; }
+
+.pagination { margin-top: 1rem; }
+
+
+/* Notities bij favorieten */
+
+.note { margin-top: 1rem; }
+
+.note__actions { display: flex; gap: 0.5rem; margin-top: 0.5rem; }
+
+
+/* Overig */
+
+.empty { color: var(--muted); padding: 1rem 0; }
 
 .site-footer {
-  max-width: var(--measure);
-  margin: 0 auto;
   padding: 2rem var(--space) 3rem;
-  border-top: 1px solid var(--line);
+  border-top: var(--border);
   color: var(--muted);
-  font-size: 0.875rem;
-}
-
-
-html {
-  scroll-behavior: smooth;
-}
-
-@media (prefers-reduced-motion: reduce) {
-  html {
-    scroll-behavior: auto;
-  }
+  font-size: var(--fs-small);
 }
