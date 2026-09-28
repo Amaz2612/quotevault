@@ -1,9 +1,4 @@
-/**
- * app.js
- * ------
- * Startpunt van de applicatie. Hier worden alle objecten aangemaakt en
- * aan elkaar gekoppeld (de "compositie"). Er staat verder geen logica in.
- */
+// Startpunt: alle objecten aanmaken en aan elkaar koppelen
 import LocalStore from './models/LocalStore.js';
 import QuoteApi from './models/QuoteApi.js';
 import FavoritesStore from './models/FavoritesStore.js';
@@ -17,13 +12,12 @@ import FavoritesView from './views/FavoritesView.js';
 
 import AppController from './controllers/AppController.js';
 
-// Model-laag
+// model
 const store = new LocalStore('quotekluis');
-const api = new QuoteApi();
 const favorites = new FavoritesStore(store);
-const model = new QuoteModel(api, store, favorites);
+const model = new QuoteModel(new QuoteApi(), store, favorites);
 
-// View-laag
+// views
 const views = {
   status: new StatusView(),
   daily: new DailyQuoteView(),
@@ -32,6 +26,6 @@ const views = {
   favorites: new FavoritesView(),
 };
 
-// Controller verbindt alles en start de app
+// controller
 const app = new AppController(model, views);
 app.init();

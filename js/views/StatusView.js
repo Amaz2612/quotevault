@@ -1,23 +1,15 @@
 import BaseView from './BaseView.js';
 
-/**
- * StatusView
- * ----------
- * Toont meldingen aan de gebruiker: laden, waarschuwingen, fouten en bevestigingen.
- * Succesmeldingen verdwijnen na een paar seconden vanzelf.
- */
+// Meldingen voor de gebruiker. Succesmeldingen verdwijnen na 3 seconden.
 export default class StatusView extends BaseView {
-  #hideTimer = null;
+  #timer = null;
 
   constructor() {
     super('#status');
   }
 
-  /**
-   * @param {{type: 'loading'|'warning'|'error'|'success'|'clear', message: string}} status
-   */
   render({ type, message }) {
-    clearTimeout(this.#hideTimer);
+    clearTimeout(this.#timer);
 
     if (type === 'clear' || !message) {
       this.root.hidden = true;
@@ -30,7 +22,7 @@ export default class StatusView extends BaseView {
     this.root.textContent = message;
 
     if (type === 'success') {
-      this.#hideTimer = setTimeout(() => this.render({ type: 'clear' }), 3000);
+      this.#timer = setTimeout(() => this.render({ type: 'clear' }), 3000);
     }
   }
 }

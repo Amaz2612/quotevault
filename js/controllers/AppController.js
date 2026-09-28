@@ -1,49 +1,35 @@
-/**
- * AppController
- * -------------
- * De Controller in MVC. Hij verbindt Model en Views, maar bevat zelf
- * zo min mogelijk logica:
- *
- *   Gebruiker klikt/typt  ->  View  ->  Controller  ->  Model (data aanpassen)
- *   Model verandert       ->  event ->  Controller  ->  View (opnieuw tekenen)
- *
- * Model en Views kennen elkaar dus niet; alleen de controller kent beide.
- */
+// Controller: koppelt het model aan de views
 export default class AppController {
   #model;
   #views;
 
-  /**
-   * @param {import('../models/QuoteModel.js').default} model
-   * @param {{status: any, daily: any, random: any, list: any, favorites: any}} views
-   */
   constructor(model, views) {
     this.#model = model;
     this.#views = views;
   }
 
-  /** Start de applicatie. */
   async init() {
     this.#bindViewEvents();
     this.#subscribeToModel();
 
-    // Favorieten staan al in LocalStorage, die kunnen we meteen tonen.
+    // favorieten staan al in localStorage, dus die kunnen meteen getoond worden
     this.#views.favorites.render(this.#model.getFavorites());
 
-    // Eerst alle quotes (nodig voor de quote van de dag en de fallback),
-    // daarna de quote van de dag en een willekeurige quote.
     await this.#model.loadAllQuotes();
     this.#model.loadDailyQuote();
     await this.#model.loadRandomQuote();
   }
 
-  /* ---------- Gebruikersacties (View -> Controller -> Model) ---------- */
+  // is deze quote een favoriet?
+  #isFav(quote) {
+    return quote ? this.#model.getFavoriteIds().has(quote.id) : false;
+  }
 
+  // acties van de gebruiker doorgeven aan het model
   #bindViewEvents() {
     const { daily, random, list, favorites } = this.#views;
     const toggle = (id) => this.#model.toggleFavorite(id);
 
-    // Dezelfde handler voor elke view met een favorietknop.
     daily.bindToggleFavorite(toggle);
     random.bindToggleFavorite(toggle);
     list.bindToggleFavorite(toggle);
@@ -60,29 +46,22 @@ export default class AppController {
     favorites.bindRemove((id) => this.#model.removeFavorite(id));
   }
 
-  /* ---------- Modelwijzigingen (Model -> Controller -> View) ---------- */
-
+  // als het model verandert de juiste view opnieuw tekenen
   #subscribeToModel() {
     const { status, daily, random, list, favorites } = this.#views;
     const ids = () => this.#model.getFavoriteIds();
 
     this.#model.subscribe('status', (data) => status.render(data));
+    this.#model.subscribe('quotes', (data) => list.render(data, ids()));
+    this.#model.subscribe('daily', (quote) => daily.render(quote, this.#isFav(quote)));
+    this.#model.subscribe('random', (quote) => random.render(quote, this.#isFav(quote)));
 
-    this.#model.subscribe('quotes', (pageData) => list.render(pageData, ids()));
-
-    this.#model.subscribe('daily', (quote) => daily.render(quote, quote ? ids().has(quote.id) : false));
-
-    this.#model.subscribe('random', (quote) => random.render(quote, quote ? ids().has(quote.id) : false));
-
-    // Als favorieten veranderen, moet elke plek met een favorietknop opnieuw
-    // getekend worden, zodat de ster overal klopt.
+    // bij een wijziging in favorieten alles met een ster opnieuw tekenen
     this.#model.subscribe('favorites', (favs) => {
       favorites.render(favs);
       list.render(this.#model.getPageData(), ids());
-
-      const { dailyQuote, randomQuote } = this.#model;
-      daily.render(dailyQuote, dailyQuote ? ids().has(dailyQuote.id) : false);
-      random.render(randomQuote, randomQuote ? ids().has(randomQuote.id) : false);
+      daily.render(this.#model.dailyQuote, this.#isFav(this.#model.dailyQuote));
+      random.render(this.#model.randomQuote, this.#isFav(this.#model.randomQuote));
     });
   }
 }

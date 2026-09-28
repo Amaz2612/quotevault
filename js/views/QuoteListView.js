@@ -1,11 +1,6 @@
 import BaseView from './BaseView.js';
 
-/**
- * QuoteListView
- * -------------
- * Toont de doorzoekbare lijst met alle quotes, inclusief paginering.
- * Het zoekveld en de resultaten zitten allebei in deze view.
- */
+// Zoekveld, lijst met quotes en paginering
 export default class QuoteListView extends BaseView {
   #input;
   #results;
@@ -20,19 +15,11 @@ export default class QuoteListView extends BaseView {
     this.#pagination = this.root.querySelector('#pagination');
   }
 
-  /**
-   * @param {{quotes: any[], page: number, totalPages: number, totalResults: number, searchTerm: string}} data
-   * @param {Set<number>} favoriteIds
-   */
-  render(data, favoriteIds) {
-    const { quotes, page, totalPages, totalResults, searchTerm } = data;
-
-    // Samenvatting boven de lijst.
+  render({ quotes, page, totalPages, totalResults, searchTerm }, favoriteIds) {
     this.#summary.textContent = searchTerm
       ? `${totalResults} resultaten voor "${searchTerm}"`
       : `${totalResults} quotes`;
 
-    // Resultaten.
     this.#results.replaceChildren();
     if (quotes.length === 0) {
       const message = searchTerm
@@ -45,35 +32,25 @@ export default class QuoteListView extends BaseView {
       });
     }
 
-    this.#renderPagination(page, totalPages);
-  }
-
-  // Vorige/volgende-knoppen met "pagina x van y" ertussen.
-  #renderPagination(page, totalPages) {
+    // vorige / pagina x van y / volgende
     this.#pagination.replaceChildren();
     if (totalPages <= 1) return;
 
-    const prev = this.createElement('button', 'page-btn', 'Vorige');
-    prev.type = 'button';
-    prev.dataset.page = page - 1;
-    prev.disabled = page === 1;
-
+    const prev = this.#pageButton('Vorige', page - 1, page === 1);
     const label = this.createElement('span', 'page-label', `Pagina ${page} van ${totalPages}`);
-
-    const next = this.createElement('button', 'page-btn', 'Volgende');
-    next.type = 'button';
-    next.dataset.page = page + 1;
-    next.disabled = page === totalPages;
-
+    const next = this.#pageButton('Volgende', page + 1, page === totalPages);
     this.#pagination.append(prev, label, next);
   }
 
-  /**
-   * Geeft de zoekterm door aan de controller.
-   * Debounce: we wachten 300 ms na de laatste toetsaanslag, zodat er niet
-   * bij elke letter opnieuw gefilterd en getekend wordt.
-   * @param {(term: string) => void} handler
-   */
+  #pageButton(text, page, disabled) {
+    const button = this.createElement('button', 'page-btn', text);
+    button.type = 'button';
+    button.dataset.page = page;
+    button.disabled = disabled;
+    return button;
+  }
+
+  // pas zoeken als er 300 ms niet getypt is (debounce)
   bindSearch(handler) {
     let timer;
     this.#input.addEventListener('input', () => {
@@ -82,13 +59,11 @@ export default class QuoteListView extends BaseView {
     });
   }
 
-  /** @param {(page: number) => void} handler */
   bindPageChange(handler) {
     this.#pagination.addEventListener('click', (event) => {
       const button = event.target.closest('[data-page]');
       if (!button || button.disabled) return;
       handler(Number(button.dataset.page));
-      // Terug naar boven de lijst, zodat de gebruiker de nieuwe pagina ziet.
       this.root.scrollIntoView({ behavior: 'smooth', block: 'start' });
     });
   }

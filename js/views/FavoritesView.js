@@ -1,12 +1,7 @@
 import BaseView from './BaseView.js';
 import Favorite from '../models/Favorite.js';
 
-/**
- * FavoritesView
- * -------------
- * Toont de bewaarde quotes met per quote een notitieveld,
- * een knop om de notitie op te slaan en een knop om te verwijderen.
- */
+// Lijst met favorieten, elk met een notitieveld en een verwijderknop
 export default class FavoritesView extends BaseView {
   #list;
   #count;
@@ -17,41 +12,29 @@ export default class FavoritesView extends BaseView {
     this.#count = document.querySelector('#fav-count');
   }
 
-  /** @param {import('../models/Favorite.js').default[]} favorites */
   render(favorites) {
     this.#count.textContent = favorites.length;
     this.#list.replaceChildren();
 
     if (favorites.length === 0) {
-      this.#list.append(this.createElement(
-        'p', 'empty',
-        'Nog geen favorieten. Klik bij een quote op "☆ Bewaar" en hij verschijnt hier.'
-      ));
+      this.#list.append(this.createElement('p', 'empty',
+        'Nog geen favorieten. Klik bij een quote op "☆ Bewaar" en hij verschijnt hier.'));
       return;
     }
 
-    favorites.forEach((favorite) => {
-      this.#list.append(this.createQuoteCard(favorite, true));
-    });
+    favorites.forEach((favorite) => this.#list.append(this.createQuoteCard(favorite, true)));
   }
 
-  /**
-   * Override van BaseView.createQuoteCard():
-   * we laten de ouderklasse de basiskaart bouwen (super), en vervangen daarna
-   * de favorietknop door een notitieveld en een verwijderknop.
-   * @param {import('../models/Favorite.js').default} favorite
-   */
+  // override: gewone kaart maken, maar de sterknop vervangen door een notitie
   createQuoteCard(favorite, isFavorite) {
     const card = super.createQuoteCard(favorite, isFavorite, 'quote--favorite');
     card.querySelector('.fav-btn').remove();
 
-    const noteId = `note-${favorite.id}`;
-
     const label = this.createElement('label', 'note__label', 'Jouw notitie');
-    label.htmlFor = noteId;
+    label.htmlFor = `note-${favorite.id}`;
 
     const textarea = this.createElement('textarea', 'note__input');
-    textarea.id = noteId;
+    textarea.id = `note-${favorite.id}`;
     textarea.rows = 2;
     textarea.maxLength = Favorite.MAX_NOTE_LENGTH;
     textarea.placeholder = 'Waarom spreekt deze quote je aan?';
@@ -72,12 +55,10 @@ export default class FavoritesView extends BaseView {
 
     const note = this.createElement('div', 'note');
     note.append(label, textarea, actions);
-
     card.append(note);
     return card;
   }
 
-  /** @param {(id: number, note: string) => void} handler */
   bindSaveNote(handler) {
     this.#list.addEventListener('click', (event) => {
       const button = event.target.closest('[data-action="save-note"]');
@@ -87,7 +68,6 @@ export default class FavoritesView extends BaseView {
     });
   }
 
-  /** @param {(id: number) => void} handler */
   bindRemove(handler) {
     this.#list.addEventListener('click', (event) => {
       const button = event.target.closest('[data-action="remove-fav"]');
