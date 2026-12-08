@@ -47,7 +47,7 @@ export default class BaseView {
     return card;
   }
 
-  // één click-listener op de root voor alle favorietknoppen (event delegation)
+  // één click-listener op de root voor alle favorietknoppen
   bindToggleFavorite(handler) {
     this.root.addEventListener('click', (event) => {
       const button = event.target.closest('[data-action="toggle-fav"]');
